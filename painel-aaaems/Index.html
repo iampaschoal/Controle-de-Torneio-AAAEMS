@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AAAEMS | Painel esportivo</title>
+<style>
+:root{color-scheme:light;--navy:#0d223b;--blue:#173b61;--gold:#ffd160;--ink:#11263e;--muted:#53677b;--bg:#eef3f7;--line:#dbe5ed;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}button,select{font:inherit}button,select,a{outline-offset:4px}a{color:#174f84}button{cursor:pointer}button:disabled{cursor:wait}
+.layout{display:grid;grid-template-columns:226px minmax(0,1fr);min-height:100vh}.rail{background:var(--navy);color:white;padding:32px 18px;display:flex;flex-direction:column;gap:34px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;letter-spacing:.06em}.mark{width:39px;height:39px;display:grid;place-items:center;background:var(--gold);color:var(--navy);border-radius:10px;font-size:20px;letter-spacing:0}.rail nav{display:grid;gap:7px}.rail button{display:block;width:100%;text-align:left;border:0;border-radius:9px;background:none;color:#d5e3ef;padding:10px 12px;font-weight:600}.rail button[aria-current="page"]{background:#234564;color:white;box-shadow:inset 3px 0 var(--gold)}.rail a{color:#d5e3ef;margin-top:auto;padding:0 12px}
+main{width:min(100%,1360px);padding:32px clamp(18px,4vw,58px) 55px;margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.top strong{font-size:18px}.top button,.seg button{background:white;color:var(--ink);border:1px solid var(--line);padding:7px 12px;border-radius:8px}.top button:hover,.seg button:hover{border-color:#577a9d}.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(108deg,#102944 12%,#1a4871 100%);border-radius:19px;color:white;padding:35px 30px;min-height:180px;display:flex;flex-direction:column;justify-content:center}.hero:after{content:"";position:absolute;z-index:-1;right:-30px;top:-80px;width:300px;height:300px;border:1px solid #ffffff45;border-radius:50%;box-shadow:0 0 0 30px #ffffff17,0 0 0 70px #ffffff0e}.hero span{color:var(--gold);font-weight:700}.hero h1{margin:3px 0 4px;font-size:clamp(32px,5vw,56px);line-height:1.05;letter-spacing:-.045em}.hero p{margin:9px 0 0;color:#dceafa}.source{margin:12px 0 22px;color:var(--muted);font-size:14px}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}.stat,.panel{background:white;border:1px solid var(--line);border-radius:13px}.stat{padding:14px 17px}.stat strong{display:block;font-size:28px;line-height:1.25}.stat span,.muted{color:var(--muted)}.panel{margin-bottom:18px;padding:19px}.panel h2,.phase h3{margin:0 0 12px;letter-spacing:-.02em}.panel h2{font-size:21px}.panel p:last-child{margin-bottom:0}.scroll{overflow:auto}.scroll:focus-visible{outline:2px solid var(--blue)}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:9px 10px;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--muted)}tbody tr:last-child td{border-bottom:0}tr.focus{background:#fff4d3;font-weight:700}.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.seg button[aria-pressed=true]{background:var(--blue);color:white}.sport-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:10px}.sport-grid button{border:1px solid var(--line);border-radius:10px;padding:12px;text-align:left;background:white;color:var(--ink);font-weight:650}.sport-grid button[aria-pressed=true]{border-color:#1c5180;background:#eaf3fd}.sport-grid small{display:block;color:var(--muted);font-size:14px;font-weight:400}.phase-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.phase{padding:12px;background:#f2f6fa;border-radius:10px}.game{background:white;border:1px solid var(--line);border-radius:8px;margin-top:8px;padding:9px}.game p{margin:2px 0}.game small{color:var(--muted);font-size:13px}.game.focus{border-left:4px solid #bb8700}.selector{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:15px}.selector select{background:white;color:var(--ink);border:1px solid #7990a6;border-radius:7px;padding:6px 10px}.notice{background:#fff4d3;padding:12px 15px;border-radius:8px;margin:0 0 15px}
+@media(max-width:760px){.layout{display:block}.rail{padding:13px 16px;gap:10px}.rail nav{display:flex;overflow:auto}.rail button{width:auto;white-space:nowrap}.rail a{display:none}main{padding-top:20px}.hero{padding:24px 19px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="rail">
+    <div class="brand"><span class="mark" aria-hidden="true">A</span>AAAEMS</div>
+    <nav aria-label="Painel" id="navigation"></nav>
+    <a id="sheet-link" target="_blank" rel="noopener">Abrir planilha</a>
+  </aside>
+  <main>
+    <div class="top"><strong>Painel esportivo</strong><button id="reload" hidden>Atualizar dados</button></div>
+    <div id="heading" class="hero"></div>
+    <p class="source" id="source" role="status"></p>
+    <div id="view"></div>
+  </main>
+</div>
+<script id="snapshot" type="application/json">{"updatedAt":null,"teams":[],"current":"","standings":[],"sports":[]}</script>
+<script>
+const sheet = "https://docs.google.com/spreadsheets/d/1G3-OqP4BSTNvpS4NjiQsOdgTJY23oBcQNgQ6TwlUCSA/edit";
+const primary = "ATL-001";
+const pages = [["current","Cenário atual"],["best","Melhor cenário"],["worst","Pior cenário"],["sports","Modalidades"]];
+const byId = id => document.getElementById(id);
+const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[char]);
+const isLive = Boolean(window.google?.script?.run);
+const selections = {best:primary,worst:primary};
+let data = JSON.parse(byId("snapshot").textContent);
+let page = "current", group = "Todas", sport = "";
+byId("sheet-link").href = sheet;
+
+function table(headers, rows) {
+  return '<div class="scroll" tabindex="0"><table><thead><tr>' + headers.map(x => '<th scope="col">'+escape(x)+'</th>').join("") +
+    '</tr></thead><tbody>' + rows.map(({cells,focus}) => '<tr class="'+(focus?'focus':'')+'">'+cells.map(x => '<td>'+escape(x === "" || x == null ? "—" : x)+'</td>').join("")+'</tr>').join("") + '</tbody></table></div>';
+}
+
+function currentView() {
+  const totals = data.standings.find(row => row.id === primary);
+  const stats = [[totals?.points || "—","Pontos da Med Alfenas"],[totals?.rank || "—","Posição atual"],[data.teams.length,"Atléticas ativas"]];
+  return '<div class="stats">'+stats.map(([v,k])=>'<div class="stat"><strong>'+escape(v)+'</strong><span>'+escape(k)+'</span></div>').join("")+'</div>'+
+    '<section class="panel"><h2>Classificação geral</h2><p class="muted">'+escape(data.current || "Apuração em preparação")+'</p>'+
+    table(["Posição","Atlética","Pontos"],data.standings.map(r=>({cells:[r.rank,r.name,r.points],focus:r.id===primary})))+'</section>';
+}
+
+function projectionView(mode, team) {
+  const best = mode === "best";
+  const involved = data.sports.filter(s => s.games.some(g=>g.aId===team || g.bId===team));
+  return '<section class="panel"><div class="selector"><label for="team">Atlética de referência</label><select id="team">'+data.teams.map(t=>'<option value="'+escape(t.id)+'" '+(t.id===team?'selected':'')+'>'+escape(t.name)+'</option>').join("")+'</select></div>'+
+    '<p class="notice">Projeção de pontos e posições pendente das regras oficiais de pontuação e desempate.</p>'+
+    '<h2>'+ (best ? 'Caminho para o melhor resultado' : 'Caminho para o pior resultado')+'</h2>'+
+    '<p class="muted">'+(best?'A projeção usará vitórias da atlética nos jogos restantes e os demais resultados possíveis que mais favoreçam sua posição.':'A projeção usará derrotas da atlética nos jogos restantes e os demais resultados possíveis que mais desfavoreçam sua posição.')+'</p>'+
+    (involved.length ? table(["Modalidade","Jogos registrados"],involved.map(s=>({cells:[s.name,s.games.filter(g=>g.aId===team||g.bId===team).map(g=>g.code+" · "+g.phase).join(", ")]}))) : '<p class="muted">Nenhum confronto com essa atlética na base disponível.</p>')+
+    '</section><section class="panel"><h2>'+ (best?'Classificação geral projetada':'Posição projetada')+'</h2><p class="muted">Aguardando apuração.</p></section>';
+}
+
+function sportsView() {
+  const items = data.sports.filter(s=>group==="Todas"||s.group===group);
+  const selected = items.find(s=>s.name===sport) || items[0];
+  sport = selected?.name || "";
+  const phases = [...new Set(selected?.games.map(g=>g.phase) || [])];
+  return '<section class="panel"><h2>Modalidades ativas</h2><div class="seg">'+["Todas","Coletivo","Individual"].map((name,index)=>'<button data-group="'+name+'" aria-pressed="'+(group===name)+'">'+["Todas","Coletivas","Individuais"][index]+'</button>').join("")+'</div>'+
+    '<div class="sport-grid">'+items.map(s=>'<button data-sport="'+escape(s.name)+'" aria-pressed="'+(s.name===sport)+'">'+escape(s.name)+'<small>'+ (s.games.length?s.games.length+' confrontos':escape(s.format || "Formato pendente"))+'</small></button>').join("")+'</div></section>'+
+    (!selected ? "" : '<section class="panel"><h2>'+escape(selected.name)+'</h2>'+ (selected.sheet!=null?'<p><a href="'+sheet+'#gid='+encodeURIComponent(selected.sheet)+'" target="_blank" rel="noopener">Ver modalidade na planilha</a></p>':'')+
+    (phases.length ? '<div class="phase-grid">'+phases.map(phase=>'<section class="phase"><h3>'+escape(phase)+'</h3>'+selected.games.filter(g=>g.phase===phase).map(g=>'<article class="game '+(g.aId===primary||g.bId===primary?'focus':'')+'"><small>'+escape(g.code)+' · '+escape(g.state || 'Pendente')+'</small><p>'+escape(g.a || "A definir")+'</p><p>'+escape(g.b || "A definir")+'</p>'+(g.winner?'<small>Vencedora: '+escape(g.winner)+'</small>':'')+'</article>').join("")+'</section>').join("")+'</div>':'<p class="muted">Sem chaveamento disponível no painel.</p>')+'</section>');
+}
+
+function render() {
+  const active = document.activeElement;
+  const focus = active?.id ? "#"+active.id : active?.dataset.page ? '[data-page="'+active.dataset.page+'"]' : active?.dataset.group ? '[data-group="'+active.dataset.group+'"]' : "";
+  byId("navigation").innerHTML = pages.map(([id,label])=>'<button data-page="'+id+'" '+(id===page?'aria-current="page"':'')+'>'+label+'</button>').join("");
+  const teamId = selections[page] || primary;
+  const team = data.teams.find(t=>t.id===teamId)?.name || "Med Alfenas";
+  byId("heading").innerHTML = "<span>"+escape(team)+"</span><h1>"+escape(pages.find(p=>p[0]===page)[1])+"</h1><p>"+(page==="current"?"Classificação geral do torneio":page==="sports"?"Confrontos e resultados por modalidade":"Projeções com base no chaveamento")+"</p>";
+  byId("view").innerHTML = page==="current"?currentView():page==="sports"?sportsView():projectionView(page,teamId);
+  if (focus && !active?.isConnected) document.querySelector(focus)?.focus();
+}
+
+function setSource(message) {
+  const date = data.updatedAt ? new Date(data.updatedAt).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",dateStyle:"short",timeStyle:"short"}) : "";
+  byId("source").textContent = message + (date ? " · "+date+" (Brasília)" : "");
+}
+
+function loadLive() {
+  byId("reload").disabled = true;
+  setSource("Consultando Google Planilhas");
+  google.script.run.withSuccessHandler(result=>{
+    data=result;
+    byId("reload").disabled=false;
+    setSource("Dados da planilha");
+    render();
+  }).withFailureHandler(()=>{
+    byId("reload").disabled=false;
+    setSource("Falha ao consultar a planilha. Exibindo os últimos dados disponíveis");
+  }).getPainelAAAEMS();
+}
+
+document.addEventListener("click",e=>{
+  const button=e.target.closest("button");
+  if (!button) return;
+  if(button.dataset.page){page=button.dataset.page;render();}
+  if(button.dataset.group){group=button.dataset.group;render();}
+  if(button.dataset.sport){sport=button.dataset.sport;render();[...document.querySelectorAll("[data-sport]")].find(b=>b.dataset.sport===sport)?.focus();}
+});
+document.addEventListener("change",e=>{
+  if(e.target.id==="team"){selections[page]=e.target.value;render();}
+});
+render();
+setSource("Prévia com dados capturados da planilha");
+if(isLive){byId("reload").hidden=false;byId("reload").addEventListener("click",loadLive);loadLive();}
+</script>
+</body>
+</html>
