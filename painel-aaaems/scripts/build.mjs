@@ -1,0 +1,56 @@
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+
+const pastaPainel = new URL("../", import.meta.url);
+const pastaDist = new URL("dist/", pastaPainel);
+const origem = new URL("Index.html", pastaPainel);
+const destino = new URL("Index.html", pastaDist);
+
+const htmlOrigem = await readFile(origem, "utf8");
+const css = await readFile(new URL("src/estilos.css", pastaPainel), "utf8");
+const linkEstilo = '<link rel="stylesheet" href="./src/estilos.css">';
+
+if (!htmlOrigem.includes(linkEstilo)) {
+  throw new Error("O link para src/estilos.css não foi encontrado no Index.html.");
+}
+
+const referenciaLogo = 'src="./src/logo-med-alfenas.png"';
+
+if (!htmlOrigem.includes(referenciaLogo)) {
+  throw new Error("A referência ao escudo não foi encontrada no Index.html.");
+}
+
+const logo = await readFile(new URL("src/logo-med-alfenas.png", pastaPainel));
+
+const html = htmlOrigem
+  .replace(linkEstilo, () => "<style>" + css + "</style>")
+  .replace(referenciaLogo, () => 'src="data:image/png;base64,' +
+    logo.toString("base64") + '"');
+const inicioScript = html.lastIndexOf("<script>");
+
+if (inicioScript === -1) {
+  throw new Error("O script principal não foi encontrado no Index.html.");
+}
+
+const resultado = await build({
+  absWorkingDir: fileURLToPath(pastaPainel),
+  entryPoints: ["./src/api.ts"],
+  bundle: true,
+  platform: "browser",
+  format: "iife",
+  globalName: "AAAEMSApi",
+  write: false
+});
+
+const codigo = resultado.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
+const depoisDaAbertura = inicioScript + "<script>".length;
+const htmlTeste =
+  html.slice(0, depoisDaAbertura) +
+  "\n" + codigo + "\n" +
+  html.slice(depoisDaAbertura);
+
+await mkdir(pastaDist, { recursive: true });
+await writeFile(destino, htmlTeste, "utf8");
+
+console.log("Gerado: dist/Index.html");
