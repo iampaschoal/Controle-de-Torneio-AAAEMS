@@ -18,11 +18,48 @@
     }
 
     function currentView() {
-      const totals = data.standings.find(row => row.id === primary);
-      const stats = [[totals?.points || "—", "Pontos da Med Alfenas"], [totals?.rank || "—", "Posição atual"], [data.teams.length, "Atléticas ativas"]];
-      return '<div class="stats">' + stats.map(([v, k]) => '<div class="stat"><strong>' + escape(v) + '</strong><span>' + escape(k) + '</span></div>').join("") + '</div>' +
-        '<section class="panel"><h2>Classificação geral</h2><p class="muted">' + escape(data.current || "Apuração em preparação") + '</p>' +
-        table(["Posição", "Atlética", "Pontos"], data.standings.map(r => ({cells: [r.rank, r.name, r.points], focus: r.id === primary}))) + '</section>';
+      const pontosPorAtletica = data.pontosOficiaisPorAtletica ?? {};
+      const temApuracao = Object.keys(pontosPorAtletica).length > 0;
+      const classificacao = data.teams.map(atletica => ({
+        ...atletica,
+        pontos: pontosPorAtletica[atletica.id] ?? 0
+      }));
+      classificacao.sort((a, b) =>
+        b.pontos - a.pontos || a.name.localeCompare(b.name, "pt-BR")
+      );
+
+      let posicao = 0;
+      const linhas = classificacao.map((atletica, indice) => {
+        if (indice === 0 || atletica.pontos !== classificacao[indice - 1].pontos) {
+          posicao = indice + 1;
+        }
+        return {
+          cells: [
+            temApuracao ? posicao + "º" : "—",
+            atletica.name,
+            temApuracao ? atletica.pontos : "—"
+          ],
+          focus: atletica.id === primary
+        };
+      });
+
+      const medAlfenas = linhas.find(linha => linha.focus);
+      const stats = [
+        [medAlfenas?.cells[2] ?? "—", "Pontos da Med Alfenas"],
+        [medAlfenas?.cells[0] ?? "—", "Posição atual"],
+        [data.teams.length, "Atléticas ativas"]
+      ];
+      const mensagem = temApuracao
+        ? "Pontuação oficial parcial. Atléticas empatadas em pontos compartilham a posição."
+        : "Aguardando a primeira apuração oficial.";
+
+      return '<div class="stats">' + stats.map(([valor, rotulo]) =>
+        '<div class="stat"><strong>' + escape(valor) +
+        '</strong><span>' + escape(rotulo) + '</span></div>'
+      ).join("") + '</div>' +
+        '<section class="panel"><h2>Classificação geral</h2>' +
+        '<p class="muted">' + escape(mensagem) + '</p>' +
+        table(["Posição", "Atlética", "Pontos oficiais"], linhas) + '</section>';
     }
 
     function modalidadeProjetadaView(mode, teamId, chave, nome) {
@@ -309,6 +346,22 @@ const filtro = '<div class="selector">' +
       }
 
       if (mode === "current") {
+        const apuracao = data.apuracoesOficiais?.[chave];
+
+if (apuracao) {
+  const nomes = new Map(data.teams.map(atletica => [atletica.id, atletica.name]));
+  const linhas = apuracao.colocacoes.map(linha => ({
+    cells: [linha.colocacao + "º", nomes.get(linha.id) || linha.id, linha.pontos],
+    focus: linha.id === teamId
+  }));
+
+  return filtro + '<section class="panel"><h2>' + escape(nome) + '</h2>' +
+    '<p class="muted">' + escape(apuracao.estado) + '</p>' +
+    (linhas.length
+      ? table(["Colocação na modalidade", "Atlética", "Pontos oficiais"], linhas)
+      : '') +
+    '</section>';
+}
         const final = data.sports.find(item => item.name === nome)
           ?.games.find(jogo => jogo.phase === "Final");
 

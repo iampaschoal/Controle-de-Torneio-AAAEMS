@@ -9,6 +9,11 @@ export const competicoesCenario = [
     chave: "futsalMasc",
     nome: "Futsal Masc",
     rotulo: "Futsal Masculino"
+  },
+  {
+    chave: "futsalFem",
+    nome: "Futsal Fem",
+    rotulo: "Futsal Feminino"
   }
 ] as const;
 
