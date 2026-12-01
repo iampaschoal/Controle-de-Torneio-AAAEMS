@@ -27,15 +27,17 @@ const html = htmlOrigem
   .replace(linkEstilo, () => "<style>" + css + "</style>")
   .replace(referenciaLogo, () => 'src="data:image/png;base64,' +
     logo.toString("base64") + '"');
-const inicioScript = html.lastIndexOf("<script>");
+const referenciaPainel = '<script src="./src/painel.js"></script>';
 
-if (inicioScript === -1) {
-  throw new Error("O script principal não foi encontrado no Index.html.");
+if (!html.includes(referenciaPainel)) {
+  throw new Error("A referência a src/painel.js não foi encontrada.");
 }
+
+const painel = await readFile(new URL("src/painel.js", pastaPainel), "utf8");
 
 const resultado = await build({
   absWorkingDir: fileURLToPath(pastaPainel),
-  entryPoints: ["./src/api.ts"],
+  entryPoints: ["./src/entrada.ts"],
   bundle: true,
   platform: "browser",
   format: "iife",
@@ -43,12 +45,12 @@ const resultado = await build({
   write: false
 });
 
-const codigo = resultado.outputFiles[0].text.replace(/<\/script/gi, "<\\/script");
-const depoisDaAbertura = inicioScript + "<script>".length;
-const htmlTeste =
-  html.slice(0, depoisDaAbertura) +
-  "\n" + codigo + "\n" +
-  html.slice(depoisDaAbertura);
+const codigo = (resultado.outputFiles[0].text + "\n" + painel)
+  .replace(/<\/script/gi, "<\\/script");
+const htmlTeste = html.replace(
+  referenciaPainel,
+  () => "<script>\n" + codigo + "\n</script>"
+);
 
 await mkdir(pastaDist, { recursive: true });
 await writeFile(destino, htmlTeste, "utf8");
