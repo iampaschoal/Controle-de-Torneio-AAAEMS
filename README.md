@@ -1,6 +1,8 @@
 # AAAEMS — Controle esportivo em torneio
 
-Painel responsivo para a Med Alfenas acompanhar confrontos, resultados e classificação em torneios universitários. O projeto centraliza a operação do campeonato em uma interface integrada ao Google Planilhas.
+Painel responsivo para a Med Alfenas acompanhar torneios universitários pelo celular e pelo desktop. O foco é mostrar a posição oficial da atlética e calcular **a melhor e a pior colocação ainda possíveis** conforme os resultados do torneio.
+
+As projeções cruzam os desfechos dos jogos restantes nas modalidades elegíveis para a atlética selecionada. O painel exibe a posição, os pontos projetados e a cobertura do cálculo. Quando apenas parte das modalidades entra na projeção, a tela sinaliza essa condição.
 
 ## Funcionalidades
 
@@ -11,19 +13,33 @@ Painel responsivo para a Med Alfenas acompanhar confrontos, resultados e classif
 
 ## Capturas de tela
 
-As telas abaixo foram geradas com dados fictícios.
+### Painel no celular
 
-### Classificação geral
+<p>
+  <img src="docs/capturas/mobile-cenario-atual.png" alt="Cenário atual no celular com pontos oficiais, posição e atléticas ativas" width="290">
+  <img src="docs/capturas/mobile-configuracoes.png" alt="Regulamento e configuração do torneio no celular" width="290">
+</p>
+
+### Melhor e pior cenário no celular
+
+Nas capturas, a Med Alfenas pode ficar em **1º com 13 pontos** ou em **2º com 12 pontos**, considerando as modalidades incluídas naquele momento.
+
+<p>
+  <img src="docs/capturas/mobile-melhor-cenario.png" alt="Melhor cenário da Med Alfenas em primeiro lugar com 13 pontos" width="290">
+  <img src="docs/capturas/mobile-pior-cenario.png" alt="Pior cenário da Med Alfenas em segundo lugar com 12 pontos" width="290">
+</p>
+
+### Painel no desktop
+
+As duas capturas abaixo usam dados fictícios.
+
+#### Classificação geral
 
 ![Painel com pontuação oficial e classificação geral](docs/capturas/classificacao.png)
 
-### Chaveamento
+#### Chaveamento
 
 ![Chaveamento espelhado com a final no centro](docs/capturas/chaveamento.png)
-
-### Projeção no celular
-
-<img src="docs/capturas/projecao-mobile.png" alt="Melhor cenário no celular" width="360">
 
 ## Estrutura
 
