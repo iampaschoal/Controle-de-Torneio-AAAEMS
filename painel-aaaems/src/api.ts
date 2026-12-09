@@ -6,7 +6,8 @@ export interface EdicaoResultado {
   idA: string;
   idB: string;
   resultadoAnterior: string;
-  resultado: "A venceu" | "B venceu";
+  resultado: "A venceu" | "B venceu" | "A venceu por W.O." |
+    "B venceu por W.O." | "W.O. duplo";
 }
 
 export interface EdicaoTerceiroLugar {
@@ -19,8 +20,44 @@ export interface EdicaoTerceiroLugar {
   }[];
 }
 
+interface ExtremoProjecaoGeral {
+  de: number;
+  ate: number;
+  pontosReferencia: number;
+  geral: {
+    id: string;
+    nome: string;
+    pontos: number;
+    colocacoes: number[];
+  }[];
+}
+
+export interface CoberturaProjecaoGeral {
+  incluidas: { nome: string; estado: string; desfechos: number }[];
+  faltantes: { nome: string; motivo: string }[];
+}
+
+export type ProjecaoGeral =
+  | {
+      estado: "Calculada";
+      cobertura: CoberturaProjecaoGeral;
+      combinacoes: number;
+      melhor: ExtremoProjecaoGeral;
+      pior: ExtremoProjecaoGeral;
+    }
+  | {
+      estado: "Sem modalidades elegíveis";
+      cobertura: CoberturaProjecaoGeral;
+    }
+  | {
+      estado: "Limite provisório de combinações atingido";
+      cobertura: CoberturaProjecaoGeral;
+      combinacoesPrevistas: number;
+    };
+
 interface AppsScriptRun {
-  withSuccessHandler(handler: (dados: DadosPainel) => void): AppsScriptRun;
+  withSuccessHandler<T>(handler: (dados: T) => void): AppsScriptRun;
+  obterProjecaoGeralPainelAAAEMS(idReferencia: string): void;
   withFailureHandler(handler: (erro: unknown) => void): AppsScriptRun;
   getPainelAAAEMS(): void;
   salvarResultadoPainelAAAEMS(edicao: EdicaoResultado): void;
@@ -46,7 +83,9 @@ type JanelaAppsScript = Window & {
   };
 };
 
-function solicitarPainel(enviar: (run: AppsScriptRun) => void): Promise<DadosPainel> {
+function solicitarPainel<T = DadosPainel>(
+  enviar: (run: AppsScriptRun) => void
+): Promise<T> {
   const run = (window as JanelaAppsScript).google?.script?.run;
 
   if (!run) {
@@ -55,7 +94,7 @@ function solicitarPainel(enviar: (run: AppsScriptRun) => void): Promise<DadosPai
     );
   }
 
-  return new Promise<DadosPainel>((resolve, reject) => {
+  return new Promise<T>((resolve, reject) => {
     const chamada = run.withSuccessHandler(resolve).withFailureHandler(reject);
     enviar(chamada);
   });
@@ -79,4 +118,12 @@ export function salvarTerceiroLugar(
   edicao: EdicaoTerceiroLugar
 ): Promise<DadosPainel> {
   return solicitarPainel(run => run.salvarTerceiroLugarPainelAAAEMS(edicao));
+}
+
+export function consultarProjecaoGeral(
+  idReferencia: string
+): Promise<ProjecaoGeral> {
+  return solicitarPainel<ProjecaoGeral>(
+    run => run.obterProjecaoGeralPainelAAAEMS(idReferencia)
+  );
 }

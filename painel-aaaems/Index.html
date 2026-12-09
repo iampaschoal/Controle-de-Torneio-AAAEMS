@@ -10,24 +10,38 @@
 
 <body>
   <div class="layout">
-    <aside class="rail">
+    <header class="rail">
       <div class="brand">
         <img class="brand-logo" src="./src/logo-med-alfenas.png" alt="Escudo da Med Alfenas" width="40" height="40">
         <span>AAAEMS</span>
         <span class="brand-separator" aria-hidden="true">|</span>
         <span class="brand-title">Controle esportivo Medicina Alfenas</span>
       </div>
-      <nav aria-label="Painel" id="navigation"></nav>
-      <a id="sheet-link" target="_blank" rel="noopener">Abrir planilha</a>
-    </aside>
+      <button type="button" id="menu-mobile" aria-expanded="false" aria-controls="navegacao-painel">Menu</button>
+      <div id="navegacao-painel" class="rail-navigation">
+        <nav aria-label="Painel" id="navigation"></nav>
+        <a id="sheet-link" target="_blank" rel="noopener">Abrir planilha</a>
+      </div>
+    </header>
     <main>
-      <div class="top"><strong>Painel esportivo</strong><button id="reload" hidden>Atualizar dados</button></div>
-      <div id="heading" class="hero"></div>
-      <p class="source" id="source" role="status"></p>
+      <div class="hero">
+        <div id="heading"></div>
+        <img class="hero-watermark" src="./src/logo-med-alfenas.png" alt="" width="136" height="136">
+      </div>
+      <div class="dashboard-summary">
+        <div class="top">
+          <div id="filtro-cenario" class="scenario-filter" hidden></div>
+          <div id="filtro-atletica" class="scenario-filter reference-filter" hidden></div>
+          <p class="source" id="source" role="status"></p>
+          <button id="reload" hidden>Atualizar dados</button>
+        </div>
+        <div id="filtros-modalidades" class="sport-filters" hidden></div>
+        <div id="indicadores-cenario" class="stats" hidden></div>
+      </div>
       <div id="view"></div>
     </main>
   </div>
-  <dialog id="janela-vagas">
+  <dialog id="janela-vagas" aria-labelledby="titulo-vagas">
     <form id="form-vagas">
       <h2 id="titulo-vagas">Editar atléticas</h2>
 

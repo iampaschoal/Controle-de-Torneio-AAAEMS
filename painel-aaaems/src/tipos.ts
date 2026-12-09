@@ -20,6 +20,7 @@ export interface Jogo {
 
 export interface Modalidade {
   name: string;
+  permiteWO?: boolean;
   group: string;
   format: string;
   sheet: number | null;
@@ -34,6 +35,8 @@ export interface LinhaClassificacao {
 }
 
 export interface DadosPainel {
+  sheetUrl?: string;
+  classificacaoOficial?: { id: string; nome: string; pontos: number; posicao: number }[];
   updatedAt: string | null;
   current: string;
   teams: Atletica[];

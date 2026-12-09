@@ -25,7 +25,7 @@ const logo = await readFile(new URL("src/logo-med-alfenas.png", pastaPainel));
 
 const html = htmlOrigem
   .replace(linkEstilo, () => "<style>" + css + "</style>")
-  .replace(referenciaLogo, () => 'src="data:image/png;base64,' +
+  .replaceAll(referenciaLogo, () => 'src="data:image/png;base64,' +
     logo.toString("base64") + '"');
 const referenciaPainel = '<script src="./src/painel.js"></script>';
 
