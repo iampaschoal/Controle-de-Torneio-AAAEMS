@@ -1,63 +1,54 @@
 # AAAEMS — Controle esportivo em torneio
 
-Painel responsivo para a Med Alfenas acompanhar torneios universitários pelo celular e pelo desktop. O foco é mostrar a posição oficial da atlética e calcular **a melhor e a pior colocação ainda possíveis** conforme os resultados do torneio.
+**Em que posição estamos e até onde ainda podemos chegar?** Durante um torneio, a resposta muda a cada rodada. O AAAEMS reúne o chaveamento e a classificação oficial em um painel responsivo criado para a Med Alfenas. Pelo celular, dá para acompanhar os jogos e consultar a melhor e a pior posição que uma atlética ainda pode alcançar.
 
-As projeções cruzam os desfechos dos jogos restantes nas modalidades elegíveis para a atlética selecionada. O painel exibe a posição, os pontos projetados e a cobertura do cálculo. Quando apenas parte das modalidades entra na projeção, a tela sinaliza essa condição.
+## Como a classificação pode mudar
 
-## Funcionalidades
+Escolha uma atlética de referência para explorar os dois extremos. Cada cenário mostra a posição e os pontos de uma combinação possível de resultados nas modalidades que já podem ser projetadas.
 
-- Chaveamento espelhado por modalidade, com edição de confrontos e resultados pelo painel.
-- Registro de W.O. simples e duplo conforme as regras configuradas.
-- Classificação geral atualizada a partir de resultados confirmados como oficiais.
-- Projeção de melhor e pior posição a partir dos desfechos possíveis das modalidades elegíveis, com indicação de cobertura parcial.
+Nas capturas abaixo, oito combinações foram avaliadas. A Med Alfenas pode ficar em **1º com 13 pontos** no melhor cenário ou em **2º com 12 pontos** no pior. Naquele momento, só duas das 22 modalidades entravam no cálculo, por isso o painel sinaliza **projeção parcial**.
 
-## Capturas de tela
+<p>
+  <img src="docs/capturas/mobile-melhor-cenario.png" alt="Melhor cenário no celular, Med Alfenas em primeiro com 13 pontos" width="290">
+  <img src="docs/capturas/mobile-pior-cenario.png" alt="Pior cenário no celular, Med Alfenas em segundo com 12 pontos" width="290">
+</p>
 
-### Painel no celular
+Nas modalidades com chaveamento, a projeção geral começa nas semifinais. À medida que os resultados são registrados e novas modalidades entram na projeção, a faixa de posições possíveis é recalculada. A classificação oficial, exibida em **Cenário atual**, soma os pontos das modalidades com apuração confirmada.
+
+## Da quadra ao painel
+
+O organizador filtra a modalidade, encontra o confronto e registra a vencedora ou o W.O., conforme o regulamento. A vencedora avança na chave, e o painel passa a usar o resultado nas próximas consultas. Na tela de configurações, o usuário consulta a tabela de pontos e define se haverá disputa de terceiro lugar.
 
 <p>
   <img src="docs/capturas/mobile-cenario-atual.png" alt="Cenário atual no celular com pontos oficiais, posição e atléticas ativas" width="290">
-  <img src="docs/capturas/mobile-configuracoes.png" alt="Regulamento e configuração do torneio no celular" width="290">
+  <img src="docs/capturas/mobile-configuracoes.png" alt="Regulamento e configuração de terceiro lugar no celular" width="290">
 </p>
 
-### Melhor e pior cenário no celular
+O chaveamento tem duas metades ligadas à final no centro. No celular, é possível percorrer as fases na horizontal e abrir a edição de um jogo por vez.
 
-Nas capturas, a Med Alfenas pode ficar em **1º com 13 pontos** ou em **2º com 12 pontos**, considerando as modalidades incluídas naquele momento.
+<details>
+<summary>Ver o chaveamento e a classificação no desktop</summary>
 
-<p>
-  <img src="docs/capturas/mobile-melhor-cenario.png" alt="Melhor cenário da Med Alfenas em primeiro lugar com 13 pontos" width="290">
-  <img src="docs/capturas/mobile-pior-cenario.png" alt="Pior cenário da Med Alfenas em segundo lugar com 12 pontos" width="290">
-</p>
-
-### Painel no desktop
-
-As duas capturas abaixo usam dados fictícios.
-
-#### Classificação geral
-
-![Painel com pontuação oficial e classificação geral](docs/capturas/classificacao.png)
-
-#### Chaveamento
+Capturas de demonstração com dados fictícios.
 
 ![Chaveamento espelhado com a final no centro](docs/capturas/chaveamento.png)
 
-## Estrutura
+![Painel com pontuação oficial e classificação geral](docs/capturas/classificacao.png)
 
-| Arquivo | Responsabilidade |
+</details>
+
+## Como o projeto é organizado
+
+O Google Planilhas armazena as regras e os resultados. O Google Apps Script valida as alterações, atualiza o chaveamento e calcula a classificação e as projeções. O frontend usa TypeScript, JavaScript e CSS, reunidos pelo esbuild em um HTML que roda no Apps Script.
+
+| Área | Arquivos |
 | --- | --- |
-| `Código.gs` | Menu e estrutura inicial da planilha |
-| `Atleticas.gs` | Cadastro de atléticas e acionamento das rotinas ao editar a planilha |
-| `Tema.gs` | Identidade visual e formatação das abas |
-| `Configuracoes.gs` e `Regulamento.gs` | Catálogo, configurações e regras de pontuação |
-| `Chaveamentos.gs` | Geração da chave e avanço das equipes |
-| `PontuacaoTorneio.gs` | Apuração, W.O., desempates e projeções |
-| `MigracaoCatalogo.gs` | Migração do catálogo Intermed 2026 |
-| `painel-aaaems/PainelAAAEMS.gs` | Entrada web e operações do painel |
-| `painel-aaaems/src/` | Código-fonte e estilos do frontend |
+| Estrutura, cadastro e aparência da planilha | [Código.gs](Código.gs), [Atleticas.gs](Atleticas.gs), [Tema.gs](Tema.gs) |
+| Catálogo e regras do torneio | [Configuracoes.gs](Configuracoes.gs), [Regulamento.gs](Regulamento.gs), [MigracaoCatalogo.gs](MigracaoCatalogo.gs) |
+| Chaveamento, apuração e projeções | [Chaveamentos.gs](Chaveamentos.gs), [PontuacaoTorneio.gs](PontuacaoTorneio.gs) |
+| Painel web | [PainelAAAEMS.gs](painel-aaaems/PainelAAAEMS.gs), [código do frontend](painel-aaaems/src) |
 
-## Build local
-
-O frontend usa TypeScript, JavaScript, CSS e esbuild. O backend roda no Google Apps Script e usa o Google Planilhas como fonte de dados.
+## Build e configuração
 
 ```bash
 cd painel-aaaems
@@ -65,18 +56,12 @@ npm ci
 npm run build
 ```
 
-O build valida o TypeScript e gera `painel-aaaems/dist/Index.html` para o Apps Script.
+O build valida o TypeScript e gera `painel-aaaems/dist/Index.html`.
 
-## Configuração no Apps Script
+1. No Apps Script associado à sua planilha de torneio, adicione os arquivos `.gs` da raiz e `painel-aaaems/PainelAAAEMS.gs`.
+2. Crie o arquivo HTML `Index` no editor e cole nele o conteúdo do `Index.html` gerado pelo build.
+3. Em **Configurações do projeto → Propriedades do script**, defina `AAAEMS_PLANILHA_ID` com o ID da sua planilha. O código também aceita uma planilha ativa quando o contexto da execução a disponibiliza.
+4. Para rodar a migração do catálogo, habilite o serviço avançado **Google Sheets API**.
+5. Teste o aplicativo da Web com uma planilha de teste que já tenha catálogo, atléticas e regras de pontuação configurados.
 
-1. Abra o projeto Apps Script associado à sua planilha de torneio e adicione os arquivos `.gs` da raiz e `painel-aaaems/PainelAAAEMS.gs`.
-2. Crie o arquivo HTML `Index` no editor e cole nele o conteúdo de `painel-aaaems/dist/Index.html`.
-3. Em **Configurações do projeto → Propriedades do script**, configure `AAAEMS_PLANILHA_ID` com o ID da própria planilha. Nas execuções com uma planilha ativa, o código também pode usá-la como origem.
-4. Se for executar a migração do catálogo, habilite o serviço avançado **Google Sheets API** no Apps Script.
-5. Teste como aplicativo da Web usando uma planilha de teste com o catálogo, as atléticas e as regras do torneio configurados.
-
-Os pontos do cenário atual entram após a confirmação oficial. As projeções gerais cruzam os desfechos das modalidades elegíveis. Em chaveamentos, a cobertura geral começa nas semifinais.
-
-## Escopo atual
-
-- A apuração por provas de Atletismo e Natação está pendente.
+A apuração por provas de Atletismo e Natação ainda está pendente.
